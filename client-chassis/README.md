@@ -40,3 +40,21 @@ npm run dev
 ```sh
 npm run build
 ```
+
+# Page install
+
+#### axios 
+
+​	提供网络请求服务
+
+```sh
+npm install  axios
+```
+
+#### crypto-js 
+
+​	前端标准加解密库 CryptoJS，用于浏览器 / NodeJS 实现对称加密、非对称辅助、哈希摘要，常见场景
+
+```sh
+npm install crypto-js
+```
