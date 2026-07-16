@@ -1,6 +1,7 @@
 import { API_CONFIG } from "@/config";
 import axios, { type AxiosRequestConfig } from "axios";
 import { setupRequestInterceptors, setupResponseInterceptors } from "./interceptors";
+import type { AnyObject, ApiResponse } from "@/types";
 
 /**
  * 创建axios实例

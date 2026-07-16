@@ -2,7 +2,7 @@
  * Axios 拦截器集合
  *
  * 请求拦截:
- *   1. Token 注入 — 从 persist storage 读取，附 Bearer header
+ *   1. Token 注入 — 从 persist storage 读取，附 sa-token header
  *   2. 全局 Loading — 计数器模式，并发不闪烁
  *
  * 响应拦截:
@@ -15,8 +15,9 @@
 
 import type { AxiosError, AxiosInstance, AxiosResponse } from "axios"
 import { storage } from "../storage"
-import { HTTP_CODE, STORAGE_CONFIG } from "@/config"
+import { API_CONFIG, HTTP_CODE, STORAGE_CONFIG } from "@/config"
 import { handleHttpError, isCancelError } from "./error-handler"
+import type { ApiResponse, PersistedUserData } from "@/types"
 
 /**
  * 请求拦截器
@@ -28,8 +29,8 @@ export function setupRequestInterceptors(instance: AxiosInstance): void {
         if (!config.skipAuth) {
             const token = getPersistedToken()// 获取token
             // 有登录token则添加至请求头中
-            if (token) {
-                config.headers.Authorization = `Bearer ${token}`
+            if (token && config.headers) {
+                config.headers[API_CONFIG.tokenKey] = token
             }
         }
 
@@ -132,7 +133,9 @@ async function handle401AndRetry(error: AxiosError, instance: AxiosInstance): Pr
             // 添加进刷新队列中，等待执行
             refreshQueue.push({
                 resolve: async (newToken: string) => {
-                    config.headers.Authorization = `Bearer ${newToken}`
+                    if (config.headers) {
+                        config.headers[API_CONFIG.tokenKey] = newToken
+                    }
                     try {
                         const retryRes = await instance.request(config)
                         resolve(retryRes)
@@ -149,7 +152,9 @@ async function handle401AndRetry(error: AxiosError, instance: AxiosInstance): Pr
     const newToken = await tryRefreshToken()
 
     if (newToken) {
-        config.headers.Authorization = `Bearer ${newToken}`
+        if (config.headers) {
+            config.headers[API_CONFIG.tokenKey] = newToken
+        }
         for (const item of refreshQueue) item.resolve(newToken)
         refreshQueue = []
         isRefreshing = false
@@ -169,7 +174,7 @@ async function handle401AndRetry(error: AxiosError, instance: AxiosInstance): Pr
 }
 
 /**
- * 
+ * 获取新的tokne
  * @returns 
  */
 async function tryRefreshToken(): Promise<string | null> {
@@ -180,7 +185,7 @@ async function tryRefreshToken(): Promise<string | null> {
     try {
         // 独立 axios 实例（避免本实例拦截器递归）
         const axios = (await import('axios')).default
-        const baseURL = import.meta.env.VITE_API_BASE_URL || '/api'
+        const baseURL = API_CONFIG.baseURL;
         const res = await axios.post<ApiResponse<{ token: string; refreshToken?: string }>>(
             `${baseURL}/auth/refresh`,
             { refreshToken }

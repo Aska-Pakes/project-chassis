@@ -1,65 +1,66 @@
-import { STORAGE_CONFIG } from "@/config";
-import { decrypt, encrypt } from "./crypto";
+/**
+ * 浏览器存储工具
+ *
+ * 对 localStorage 增强封装：
+ *   - AES 加密（防止 Application 面板直接查看明文 Token）
+ *   - 过期时间（默认 7 天无操作后自动清除）
+ *   - 前缀隔离（多项目共存不冲突）
+ *
+ * 加密/解密失败时自动降级为明文读写，确保核心功能不受影响。
+ */
+import { STORAGE_CONFIG } from '@/config'
+import { encrypt, decrypt } from './crypto'
 
-/** 存储项元数据 — 包装过期时间等信息 */
 interface StorageItem<T> {
-  /** 存储的数据 */
   value: T
-  /** 过期时间戳 (ms)，-1 表示永不过期 */
   expiry: number
 }
 
+interface StorageOptions {
+  prefix?: string
+  /** 是否加密存储，默认 true */
+  encrypt?: boolean
+}
 
-/**
- * 创建带前缀的存储工具实例
- *
- * @param prefix - 存储 key 的统一前缀，用于避免多项目 key 冲突
- * @param encryptContent - 是否对存储内容加密
- */
-function createStorage(options?: { prefix?: string; encrypt?: boolean }) {
-  const { prefix = '', encrypt: encryptContent = false } = options || {}
-  /** 使用内存 Map 作为降级方案 */
+function createStorage(options: StorageOptions = {}) {
+  const { prefix = '', encrypt: doEncrypt = true } = options
   const memoryFallback = new Map<string, string>()
-  /** 是否使用 localStorage */
   const useLocalStorage = isStorageSupported('local')
 
-  /** 给 key 添加统一前缀 */
   const getKey = (key: string): string => `${prefix}${key}`
 
-  /**
-   * 写入数据
-   *
-   * @param key - 存储键
-   * @param value - 存储值（自动 JSON 序列化）
-   * @param expiryMs - 过期时间(ms)，默认使用全局配置的 7 天
-   */
-  function set<T = unknown>(key: string, value: T, expiryMs: number = STORAGE_CONFIG.defaultExpiry): void {
-
-    const item: StorageItem<T> = { value, expiry: expiryMs < 0 ? -1 : Date.now() + expiryMs }
-
+  function set<T = unknown>(
+    key: string,
+    value: T,
+    expiryMs: number = STORAGE_CONFIG.defaultExpiry
+  ): void {
+    const item: StorageItem<T> = {
+      value,
+      expiry: expiryMs < 0 ? -1 : Date.now() + expiryMs,
+    }
     let data = JSON.stringify(item)
 
-    // 判断是否需要对内容进行加密
-    if (encryptContent) {
-      data = encrypt(data)
+    if (doEncrypt) {
+      try {
+        data = encrypt(data)
+      } catch {
+        // 加密失败 → 降级为明文（不中断写入）
+      }
     }
+
     const finalKey = getKey(key)
-    // 判断是否保存至localStorage
     if (useLocalStorage) {
-      localStorage.setItem(finalKey, data)
+      try {
+        localStorage.setItem(finalKey, data)
+      } catch {
+        memoryFallback.set(finalKey, data)
+      }
     } else {
       memoryFallback.set(finalKey, data)
     }
   }
 
-  /**
-     * 读取数据
-     *
-     * @param key - 存储键
-     * @returns 存储的值，如果已过期或不存在则返回 null
-     */
   function get<T = unknown>(key: string): T | null {
-
     const finalKey = getKey(key)
     let raw: string | null
 
@@ -69,19 +70,18 @@ function createStorage(options?: { prefix?: string; encrypt?: boolean }) {
       raw = memoryFallback.get(finalKey) ?? null
     }
 
-    if (raw === null || raw === undefined) return null
+    if (!raw) return null
 
-    // 解密加密的数据
-    if (encryptContent) {
+    if (doEncrypt) {
       try {
-        raw = decrypt(raw)
+        const decrypted = decrypt(raw)
+        // 解密成功 → 用解密结果
+        raw = decrypted || raw
       } catch {
-        remove(key)
-        return null
+        // 解密失败 → 保留原文尝试 JSON.parse（兼容明文数据）
       }
     }
 
-    // 判断是否过期
     try {
       const item = JSON.parse(raw) as StorageItem<T>
       if (item.expiry !== -1 && Date.now() > item.expiry) {
@@ -90,12 +90,12 @@ function createStorage(options?: { prefix?: string; encrypt?: boolean }) {
       }
       return item.value
     } catch {
+      // 解析失败 → 清除无效数据
       remove(key)
       return null
     }
   }
 
-  /** 删除指定 key */
   function remove(key: string): void {
     const finalKey = getKey(key)
     if (useLocalStorage) {
@@ -105,53 +105,38 @@ function createStorage(options?: { prefix?: string; encrypt?: boolean }) {
     }
   }
 
-  /** 清空所有带前缀的存储项 */
   function clear(): void {
-    const keysToRemove: string[] = []
     if (useLocalStorage) {
+      const toRemove: string[] = []
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i)
-        if (k && k.startsWith(prefix)) {
-          keysToRemove.push(k)
-        }
+        if (k?.startsWith(prefix)) toRemove.push(k)
       }
-      keysToRemove.forEach((k) => localStorage.removeItem(k))
+      toRemove.forEach((k) => localStorage.removeItem(k))
     } else {
-      memoryFallback.forEach((_, k) => {
+      for (const k of memoryFallback.keys()) {
         if (k.startsWith(prefix)) memoryFallback.delete(k)
-      })
+      }
     }
   }
 
-  /** 检查 key 是否存在且未过期 */
   function has(key: string): boolean {
     return get(key) !== null
   }
 
-
   return { set, get, remove, clear, has }
 }
 
-/**
-* 判断当前环境是否支持 localStorage
-*/
 function isStorageSupported(type: 'local' | 'session' = 'local'): boolean {
   try {
     const s = type === 'local' ? localStorage : sessionStorage
-    const testKey = '__storage_test__'
-    s.setItem(testKey, '1')
-    s.removeItem(testKey)
+    s.setItem('__test__', '1')
+    s.removeItem('__test__')
     return true
   } catch {
     return false
   }
 }
 
-/**
- * 导出默认存储实例（用于用户信息、token 等本地持久化）
- */
-export const storage = createStorage({
-  prefix: 'APP_',
-  encrypt: true, // 对敏感信息启用加密
-})
-
+/** 默认存储实例 — 启用 AES 加密 */
+export const storage = createStorage({ prefix: 'APP_', encrypt: true })

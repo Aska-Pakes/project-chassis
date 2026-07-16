@@ -9,7 +9,7 @@
  *
  * @template T — 业务数据类型
  */
-declare interface ApiResponse<T = unknown> {
+export interface ApiResponse<T = unknown> {
   /** 业务状态码，200 表示成功 */
   code: number
   /** 提示信息 */
@@ -21,7 +21,7 @@ declare interface ApiResponse<T = unknown> {
 /**
  * 分页请求参数
  */
-declare interface PageParams {
+export interface PageParams {
   /** 当前页码，从 1 开始 */
   page: number
   /** 每页条数 */
@@ -37,7 +37,7 @@ declare interface PageParams {
  *
  * @template T — 列表项类型
  */
-declare interface PageResult<T> {
+export interface PageResult<T> {
   /** 当前页数据列表 */
   list: T[]
   /** 总条数 */

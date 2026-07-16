@@ -1,0 +1,105 @@
+# ==================================================================
+# Spring Boot 核心配置 — 所有环境共享的公共配置
+# ==================================================================
+
+spring:
+  application:
+    name: server-chassis
+
+  # 默认激活的开发环境 (可通过命令行 --spring.profiles.active=prod 覆盖)
+  profiles:
+    active: dev
+
+  # Jackson JSON 序列化配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null          # null 字段不返回
+    serialization:
+      write-dates-as-timestamps: false           # 日期不写成时间戳
+    deserialization:
+      fail-on-unknown-properties: false          # 忽略未知 JSON 字段
+
+  # Spring 生命周期 (配合优雅停机)
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  # ========== 文件上传限制 ==========
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+# ========== 内嵌 Tomcat 配置 ==========
+server:
+  port: 8080
+  shutdown: graceful                              # 优雅停机：等待请求处理完再关闭
+  tomcat:
+    uri-encoding: UTF-8
+    max-connections: 10000
+    accept-count: 200                             # 等待队列长度
+    threads:
+      max: 400                                    # 最大工作线程
+      min-spare: 20                               # 最小空闲线程
+    connection-timeout: 30000ms
+
+# ========== 日志基础配置 (详细配置见 logback-spring.xml) ==========
+logging:
+  level:
+    root: INFO
+    com.xx.server: DEBUG
+
+# ========== Sa-Token 认证框架基础配置 ==========
+sa-token:
+  # Token 名称 (前端放在 Header 里: Authorization: Bearer <token>)
+  token-name: Authorization
+  # Token 前缀
+#  token-prefix: Bearer
+  # access_token 有效期 (2小时 = 7200秒, -1=永久)
+  # 注意: 此处只配置默认值，实际登录时在 StpUtil.login() 中传入精确超时
+  timeout: 7200
+  # Token 最低活跃时间 (如果 30 分钟内无操作则冻结, -1=不检查)
+  active-timeout: 1800
+  # 是否允许同一账号多地同时登录 (true=允许, false=后登录挤掉前登录)
+  is-concurrent: true
+  # 多账号同时登录时的共享策略 (true=共用一个token, false=各自独立)
+  is-share: false
+  # Token 风格 (uuid / random-simple-32 / random-64 / tik)
+  token-style: random-64
+  # 是否输出操作日志
+  is-log: false
+  # 是否从 Cookie 中读取 Token
+  is-read-cookie: false
+  # 是否从请求体中读取 Token
+  is-read-body: false
+  # 是否从 Header 中读取 Token
+  is-read-header: true
+
+# ========== MyBatis-Plus 基础配置 ==========
+mybatis-plus:
+  # Mapper XML 文件位置 (如果用 XML 写 SQL)
+  mapper-locations: classpath*:mapper/**/*.xml
+  # 实体扫描，多个package用逗号或分号分隔
+  type-aliases-package: com.xx.server.module.**.entity
+  global-config:
+    db-config:
+      # 逻辑删除字段名
+      logic-delete-field: isDeleted
+      # 逻辑未删除值 (0=正常)
+      logic-not-delete-value: 0
+      # 逻辑已删除值 (1=已删除)
+      logic-delete-value: 1
+      # 主键类型 (AUTO=数据库自增, ASSIGN_ID=Snowflake算法)
+      id-type: auto
+      # 字段更新策略 (NOT_NULL=非null才更新, IGNORED=全部更新)
+      update-strategy: not_null
+  configuration:
+    # 下划线转驼峰 (数据库字段 user_name → Java 属性 userName)
+    map-underscore-to-camel-case: true
+    # 日志输出 (开发环境可用 STDOUT，生产必须关闭)
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ========== CORS 跨域配置 ==========
+cors:
+  allowed-origins: "*"
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS

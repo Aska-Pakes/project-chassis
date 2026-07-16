@@ -1,0 +1,121 @@
+/**
+ * Vercel Geist Design Tokens
+ * 基于 DESIGN-vercel.md — 工程级黑白极简，英雄区 mesh gradient 为唯一装饰
+ *
+ * 字体:
+ *   Geist Sans → headings + body (权重: 600/500/400)
+ *   Geist Mono  → 代码块 + technical eyebrows
+ *   替代方案: Inter (sans) + JetBrains Mono (mono)
+ */
+
+/* ========== 字体 ========== */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap');
+
+:root {
+  /* ========== 字体栈 ========== */
+
+  --font-sans: 'Geist', 'Inter', Arial, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ========== 排版 — 标题有负 letter-spacing ========== */
+
+  --text-display-xl: 600 48px/48px var(--font-sans);
+  --ls-display-xl: -0.05em;                     /* -2.4px at 48px */
+
+  --text-heading-lg: 600 32px/40px var(--font-sans);
+  --ls-heading-lg: -0.04em;                     /* -1.28px at 32px */
+
+  --text-heading-md: 600 20px/28px var(--font-sans);
+  --ls-heading-md: -0.02em;                     /* -0.4px at 20px */
+
+  --text-label-sm: 500 14px/20px var(--font-sans);
+  --ls-label-sm: -0.02em;                       /* -0.28px at 14px */
+
+  --text-mono-eyebrow: 500 12px/16px var(--font-mono);
+  /* letter-spacing: 0 */
+
+  --text-body-lg: 400 16px/24px var(--font-sans);
+  --text-body-md: 400 14px/20px var(--font-sans);
+  --text-body-sm: 400 12px/16px var(--font-sans);
+  /* body 层 letter-spacing: 0 */
+
+  --text-button-lg: 500 16px/20px var(--font-sans);
+  --text-button-md: 500 14px/20px var(--font-sans);
+  --text-code: 400 14px/20px var(--font-mono);
+
+  /* ========== 颜色 ========== */
+
+  /* 品牌 */
+  --color-primary:      #171717;
+  --color-on-primary:   #ffffff;
+  --color-ink:          #171717;
+  --color-body:         #4d4d4d;
+  --color-mute:         #8f8f8f;
+  --color-faint:        #a1a1a1;
+
+  /* 表面 */
+  --color-canvas:       #fafafa;
+  --color-canvas-elevated: #ffffff;
+  --color-hairline-soft:#f2f2f2;
+
+  /* 边线 */
+  --color-hairline:     #ebebeb;
+
+  /* 链接 */
+  --color-link:         #0070f3;
+  --color-link-deep:    #0761d1;
+  --color-link-soft:    #d3e5ff;
+
+  /* 语义 */
+  --color-error:        #ee0000;
+  --color-error-deep:   #c50000;
+  --color-warning:      #f5a623;
+  --color-warning-soft: #ffefcf;
+  --color-warning-deep: #ab570a;
+
+  /* 梯度装饰色 */
+  --color-violet:       #7928ca;
+  --color-violet-soft:  #d8ccf1;
+  --color-cyan:         #50e3c2;
+  --color-cyan-soft:    #aaffec;
+  --color-pink:         #ff0080;
+  --color-magenta:      #eb367f;
+
+  /* mesh gradient 停靠点 */
+  --gradient-develop-start: #007cf0;
+  --gradient-develop-end:   #00dfd8;
+  --gradient-preview-start: #7928ca;
+  --gradient-preview-end:   #ff0080;
+  --gradient-ship-start:    #ff4d4d;
+  --gradient-ship-end:      #f9cb28;
+
+  /* ========== 圆角 — 6px / 12px / 100px 三档 ========== */
+
+  --rounded-none: 0px;
+  --rounded-sm:   6px;      /* nav/app buttons, inputs */
+  --rounded-md:   12px;     /* feature cards, code blocks */
+  --rounded-lg:   16px;     /* pricing cards */
+  --rounded-pill-category: 64px;
+  --rounded-pill: 100px;    /* marketing CTA pills */
+  --rounded-full: 9999px;   /* circular icons, avatars */
+
+  /* ========== 间距 — 4px 基, 128px max ========== */
+
+  --spacing-xxs: 4px;
+  --spacing-xs:  8px;
+  --spacing-sm:  12px;
+  --spacing-md:  16px;
+  --spacing-lg:  24px;
+  --spacing-xl:  32px;
+  --spacing-2xl: 40px;
+  --spacing-3xl: 64px;
+  --spacing-4xl: 96px;
+  --spacing-section: 128px;
+
+  /* ========== 阴影 — 最少层级 ========== */
+
+  --shadow-level-1: 0px 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-level-2: 0px 2px 2px rgba(0, 0, 0, 0.02),
+                    0px 8px 16px -4px rgba(0, 0, 0, 0.04);
+}

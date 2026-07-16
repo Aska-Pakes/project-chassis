@@ -1,0 +1,90 @@
+# ==================================================================
+# 生产环境配置
+# 注意事项:
+#   1. 所有密码请使用 Jasypt 加密: ENC(加密后的密文)
+#   2. 建议通过环境变量覆盖敏感配置
+#   3. Sa-Token Token 有效期和活跃时间根据产品需求调整
+# ==================================================================
+
+spring:
+  # ========== 数据源配置 (Druid) ==========
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      # 生产数据库连接 (务必使用 Jasypt 加密密码或环境变量)
+      url: ${DB_URL:jdbc:mysql://localhost:3306/server_chassis?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=true}
+      username: ${DB_USERNAME:root}
+      password: ${DB_PASSWORD:root}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
+      # 生产级连接池配置
+      initial-size: 10
+      min-idle: 10
+      max-active: 50                                   # 根据实际并发调整
+      max-wait: 10000
+
+      # 连接有效性检测
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: true                             # 生产建议开启
+      test-on-return: false
+
+      # 空闲回收
+      time-between-eviction-runs-millis: 30000
+      min-evictable-idle-time-millis: 60000
+      max-evictable-idle-time-millis: 300000
+
+      # 连接泄漏检测
+      remove-abandoned: true                           # 自动回收泄漏连接
+      remove-abandoned-timeout: 1800                   # 超过30分钟回收
+      log-abandoned: true                              # 记录泄漏日志
+
+      # 过滤器
+      filters: stat,wall,slf4j                         # slf4j=使用slf4j输出日志
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 2000                        # 生产慢SQL阈值更宽
+          merge-sql: true
+        wall:
+          enabled: true
+          config:
+            multi-statement-allow: false
+
+      # 生产环境关闭监控页面或严格限制IP
+      stat-view-servlet:
+        enabled: false
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico"
+
+  # ========== Redis 配置 (生产建议使用哨兵或集群) ==========
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}                     # 生产必须有密码
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 8
+          max-wait: 5000ms
+
+# ========== Sa-Token 生产环境专有配置 ==========
+sa-token:
+  is-log: false                                       # 生产环境关闭日志
+  # Token 有效期可适当缩短增强安全性
+  # timeout: 604800                                    # 7天
+  # active-timeout: 259200                             # 3天无操作需重新登录
+
+# ========== 日志 ==========
+logging:
+  level:
+    root: WARN
+    com.xx.server: INFO
+    org.springframework: WARN

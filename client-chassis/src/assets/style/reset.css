@@ -1,0 +1,74 @@
+/**
+ * CSS Reset — Vercel Geist 风格
+ *
+ * 重置浏览器默认样式，注入 Geist 设计令牌
+ */
+
+/* ========== 全局盒子模型 ========== */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ========== 根元素 ========== */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font: var(--text-body-md);
+  color: var(--color-body);
+  background-color: var(--color-canvas);
+  overflow-x: hidden;
+}
+
+/* ========== 元素重置 ========== */
+
+ul, ol { list-style: none; }
+
+img {
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+b, strong { font-weight: 500; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+i, em, u, ins, s, del {
+  font-style: normal;
+  text-decoration: none;
+}
+
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+  outline: none;
+  border: none;
+  background: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}

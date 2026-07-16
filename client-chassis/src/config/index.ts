@@ -23,6 +23,8 @@ export const API_CONFIG = {
     maxRetryCount: 3,
     /** 请求重试间隔基数 (ms) — 实际延迟 = retryDelay × 2^已重试次数 */
     retryDelay: 1000,
+
+    tokenKey: 'satoken'
 } as const
 
 /** HTTP 业务状态码 */

@@ -1,0 +1,85 @@
+# ==================================================================
+# 开发环境配置
+# 使用方式: java -jar app.jar --spring.profiles.active=dev
+# ==================================================================
+
+spring:
+  # ========== 数据源配置 (Druid) ==========
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      # 基础连接信息 (开发环境默认值，实际使用时请修改)
+      url: jdbc:mysql://localhost:3306/server_chassis?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      username: root
+      password: 123456
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
+      # 连接池配置
+      initial-size: 5                                  # 初始化连接数
+      min-idle: 5                                      # 最小空闲连接
+      max-active: 20                                   # 最大活跃连接
+      max-wait: 60000                                  # 获取连接最大等待时间(ms)
+
+      # 连接有效性检测
+      validation-query: SELECT 1
+      test-while-idle: true                            # 空闲时检测
+      test-on-borrow: false                            # 获取连接时不检测 (性能)
+      test-on-return: false                            # 归还时不检测
+
+      # 空闲回收策略
+      time-between-eviction-runs-millis: 60000         # 检测间隔
+      min-evictable-idle-time-millis: 300000           # 最小空闲时间
+      max-evictable-idle-time-millis: 900000           # 最大空闲时间
+
+      # 过滤器 (stat=SQL统计, wall=防SQL注入)
+      filters: stat,wall
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true                           # 记录慢SQL
+          slow-sql-millis: 1000                        # 慢SQL阈值(ms)
+          merge-sql: true                              # 合并相似SQL
+        wall:
+          enabled: true
+          config:
+            multi-statement-allow: false               # 禁止多语句执行
+
+      # 监控页面配置 (仅开发环境启用)
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: admin123
+        allow: 127.0.0.1
+
+      # Web关联监控
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+
+  # ========== Redis 配置 (Lettuce 连接池) ==========
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:                                       # 开发环境一般无密码
+      database: 0                                     # 使用 0 号数据库
+      timeout: 5000ms                                 # 连接超时
+      lettuce:
+        pool:
+          max-active: 16                              # 最大连接数
+          max-idle: 8                                 # 最大空闲连接
+          min-idle: 4                                 # 最小空闲连接
+          max-wait: 3000ms                            # 获取连接最大等待
+
+# ========== Sa-Token 开发环境专有配置 ==========
+sa-token:
+  is-log: true                                       # 开发环境输出详细日志
+
+# ========== 日志 ==========
+logging:
+  level:
+    root: INFO
+    com.xx.server: DEBUG                              # 业务包 DEBUG 级别
+    org.springframework.web: DEBUG                    # Spring Web 请求日志
