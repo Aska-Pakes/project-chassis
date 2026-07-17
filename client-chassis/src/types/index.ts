@@ -5,7 +5,7 @@
  *   import type { ApiResponse, UserInfo, AnyObject } from '@/types'
  */
 
-export type { AnyObject, Nullable } from './global'
+export type { AnyObject } from './global'
 export type { ApiResponse, PageParams, PageResult } from './api'
 export type { PersistedUserData } from './store'
 export type { UserInfo } from './user'

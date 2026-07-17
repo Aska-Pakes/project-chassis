@@ -148,13 +148,32 @@
         -->
 
         <!-- Object storage: MinIO client -->
-        <!--
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>8.5.10</version>
         </dependency>
-        -->
+
+        <!-- Image processing: Thumbnailator -->
+        <dependency>
+            <groupId>net.coobird</groupId>
+            <artifactId>thumbnailator</artifactId>
+            <version>0.4.20</version>
+        </dependency>
+
+        <!-- WebP ImageIO encoder/decoder — registers WebP ImageWriter for Thumbnailator output -->
+        <dependency>
+            <groupId>org.sejda.imageio</groupId>
+            <artifactId>webp-imageio</artifactId>
+            <version>0.1.6</version>
+        </dependency>
+
+        <!-- File type detection: Apache Tika -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>2.9.2</version>
+        </dependency>
 
         <!-- Object mapping: MapStruct -->
         <!--

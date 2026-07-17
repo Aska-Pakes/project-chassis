@@ -2,7 +2,6 @@
  * Axios 错误处理策略
  * 统一映射 HTTP 状态码和业务错误码到用户可读的提示
  */
-import { HTTP_CODE } from '@/config'
 import type { AxiosError } from 'axios'
 
 /**
@@ -50,14 +49,4 @@ export function handleHttpError(error: AxiosError): string {
 
   const status = error.response.status
   return HTTP_CODE_MESSAGE[status] || `请求失败 (${status})`
-}
-
-/**
- * 判断是否为 Token 过期的业务响应
- * 用于触发无感刷新 token 流程
- *
- * @param code - 业务状态码
- */
-export function isUnauthorized(code: number): boolean {
-  return code === HTTP_CODE.UNAUTHORIZED
 }

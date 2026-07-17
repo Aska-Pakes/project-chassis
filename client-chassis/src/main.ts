@@ -11,6 +11,7 @@ import { createPinia } from 'pinia'
 
 import './assets/style/tokens.css'
 import './assets/style/reset.css'
+import './assets/style/shared.css'
 
 import App from './App.vue'
 import { setupRouter } from './router'

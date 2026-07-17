@@ -17,13 +17,13 @@ import { createAuthGuard } from './auth'
  * @param router - Vue Router 实例
  */
 export function setupRouterGuards(router: Router): void {
-//   createProgressGuard(router) // 进度条守卫
+  //   createProgressGuard(router) // 进度条守卫
   createTitleGuard(router) // 标题守卫
   createAuthGuard(router) // 鉴权守卫
-//   createPermissionGuard(router) // 权限守卫
+  //   createPermissionGuard(router) // 权限守卫
 
   // 页面切换后滚动到顶部
   router.afterEach(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   })
 }

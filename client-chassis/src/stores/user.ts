@@ -20,6 +20,8 @@ export const useUserStore = defineStore(
     const token = ref<string>('')
     const refreshToken = ref<string>('')
     const userInfo = ref<UserInfo | null>(null)
+    const timestamp = ref<number>(new Date().getTime())
+    // const avatarUrl = ref<string | null>(userInfo.value?.avatar ? API_CONFIG.fileBaseURL + userInfo.value.avatar + size + "?t=" + timestamp : null)
 
     // ========== 计算属性 ==========
     const isLoggedIn = computed(() => !!token.value)
@@ -28,11 +30,19 @@ export const useUserStore = defineStore(
     const displayName = computed(
       () => userInfo.value?.nickname || userInfo.value?.username || '用户'
     )
-    const avatarUrl = computed(() =>
-      userInfo.value?.avatar ? API_CONFIG.baseURL + userInfo.value.avatar : null
-    )
+    const nowTimestamp = computed(() => timestamp.value)
+    // const avatarUrl = computed(() =>
+    //   userInfo.value?.avatar ? API_CONFIG.fileBaseURL + userInfo.value.avatar : null
+    // )
 
     // ========== 方法 ==========
+
+    /**
+     * 修改头像时间戳
+     */
+    function setTimestamp() {
+      timestamp.value = new Date().getTime()
+    }
 
     /**
      * 登录 — 写入 ref + 同步持久化到 localStorage
@@ -82,7 +92,10 @@ export const useUserStore = defineStore(
       roles,
       permissions,
       displayName,
-      avatarUrl,
+      nowTimestamp,
+      // getAvatarUrl,
+      timestamp,
+      setTimestamp,
       login,
       logout,
       updateUserInfo,

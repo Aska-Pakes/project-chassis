@@ -116,7 +116,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { loginApi } from '@/api/auth'
+import { loginApi, registerApi } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import type { FieldErrors, LoginParams, RegisterParams } from '@/types'
 import { touchAll } from '@/composables/useFormValidation'
@@ -189,7 +189,7 @@ async function handleLogin() {
   try {
     const res = await loginApi(loginParams)
     userStore.login(res.token, res.refreshToken, res.userInfo)
-    router.push((route.query.redirect as string) || '/')
+    router.push((route.query.redirect as string) || '/home')
   } catch (error) {
     console.error(error)
     errorMsg.value = '登录失败，请检查用户名或密码'
@@ -202,9 +202,11 @@ async function handleRegister() {
   if (!validate(registerTouched, registerErrors.value)) return
   loading.value = true
   try {
-    loginParams.username = registerParams.username
-    switchMode('login')
+    const res = await registerApi(registerParams)
+    userStore.login(res.token, res.refreshToken, res.userInfo)
+    router.push((route.query.redirect as string) || '/home')
   } catch (error) {
+    console.error(error)
     errorMsg.value = '注册失败，请稍后重试'
   } finally { loading.value = false }
 }
@@ -214,7 +216,7 @@ async function handleRegister() {
 /* ========== 页面 ========== */
 
 .auth-page {
-  min-height: calc(100vh - 48px);
+  min-height: calc(100vh - 56px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -342,7 +344,7 @@ async function handleRegister() {
   .auth-page {
     padding: var(--spacing-md);
     align-items: flex-start;
-    padding-top: 48px;
+    padding-top: 56px;
   }
   .auth-card { padding: var(--spacing-lg); }
 }

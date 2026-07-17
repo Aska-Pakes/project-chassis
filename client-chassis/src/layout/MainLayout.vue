@@ -28,6 +28,6 @@ import AppHeader from '@/components/AppHeader.vue';
 
 .main {
     flex: 1;
-    padding-top: 48px;
+    padding-top: 56px;
 }
 </style>

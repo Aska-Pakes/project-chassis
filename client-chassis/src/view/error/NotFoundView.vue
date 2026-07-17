@@ -15,7 +15,7 @@ import { RouterLink } from 'vue-router'
 /* ========== 404 — Vercel minimal ========== */
 
 .not-found {
-  min-height: calc(100vh - 48px);
+  min-height: calc(100vh - 56px);
   display: flex;
   flex-direction: column;
   align-items: center;

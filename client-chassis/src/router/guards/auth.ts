@@ -40,7 +40,7 @@ export function createAuthGuard(router: Router): void {
     if (token) {
       // 已登录状态下去登录页 → 重定向到首页
       if (to.path === '/login') {
-        next({ path: '/' })
+        next({ path: '/home' })
         return
       }
       next()

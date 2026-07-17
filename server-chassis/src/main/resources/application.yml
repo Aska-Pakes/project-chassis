@@ -32,7 +32,7 @@ spring:
 
 # ========== 内嵌 Tomcat 配置 ==========
 server:
-  port: 8080
+  port: 8081
   shutdown: graceful                              # 优雅停机：等待请求处理完再关闭
   tomcat:
     uri-encoding: UTF-8
@@ -54,7 +54,7 @@ sa-token:
   # Token 名称 (前端放在 Header 里: Authorization: Bearer <token>)
   token-name: Authorization
   # Token 前缀
-#  token-prefix: Bearer
+  token-prefix: Bearer
   # access_token 有效期 (2小时 = 7200秒, -1=永久)
   # 注意: 此处只配置默认值，实际登录时在 StpUtil.login() 中传入精确超时
   timeout: 7200
@@ -98,6 +98,13 @@ mybatis-plus:
     map-underscore-to-camel-case: true
     # 日志输出 (开发环境可用 STDOUT，生产必须关闭)
     # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ========== MinIO 对象存储配置 ==========
+minio:
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket: chassis
 
 # ========== CORS 跨域配置 ==========
 cors:

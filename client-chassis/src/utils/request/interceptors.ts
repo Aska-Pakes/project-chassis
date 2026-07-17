@@ -13,7 +13,7 @@
  * 注意: 请求去重已移至 index.ts 的请求方法包装层（Promise 级别），不在此处理
  */
 
-import type { AxiosError, AxiosInstance, AxiosResponse } from "axios"
+import type { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from "axios"
 import { storage } from "../storage"
 import { API_CONFIG, HTTP_CODE, STORAGE_CONFIG } from "@/config"
 import { handleHttpError, isCancelError } from "./error-handler"
@@ -24,20 +24,20 @@ import type { ApiResponse, PersistedUserData } from "@/types"
  * @param instance 
  */
 export function setupRequestInterceptors(instance: AxiosInstance): void {
-    instance.interceptors.request.use((config) => {
+    instance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
         // 是否跳过 token 注入（默认 false，白名单接口使用）
         if (!config.skipAuth) {
             const token = getPersistedToken()// 获取token
             // 有登录token则添加至请求头中
             if (token && config.headers) {
-                config.headers[API_CONFIG.tokenKey] = token
+                // config.headers[API_CONFIG.tokenKey] = token
+                // config.headers.set(API_CONFIG.tokenKey, token)
+                config.headers.Authorization = `Bearer ${token}`
             }
         }
 
-        // 判断请求是否需要开启加载状态（在api请求方法中指定）
-        if (config.showLoading) {
-            // useAppStore().startLoading()
-        }
+        // 全局 Loading 计数器（待实现 AppStore 后启用）
+        // if (config.showLoading) { useAppStore().startLoading() }
 
         return config
     },
@@ -52,10 +52,8 @@ export function setupRequestInterceptors(instance: AxiosInstance): void {
 export function setupResponseInterceptors(instance: AxiosInstance): void {
     instance.interceptors.response.use((response: AxiosResponse) => {
 
-        // 判断请求是否开启加载状态，开启则将其关闭
-        if (response.config.showLoading) {
-            // useAppStore().stopLoading()
-        }
+        // 全局 Loading 关闭（待实现 AppStore 后启用）
+        // if (response.config.showLoading) { useAppStore().stopLoading() }
 
         // 提取响应状态码和状态信息
         const { code, message } = response.data as ApiResponse
@@ -69,10 +67,8 @@ export function setupResponseInterceptors(instance: AxiosInstance): void {
         async (error: AxiosError) => {
             if (isCancelError(error)) return Promise.reject(error)
 
-            // 关闭加载状态
-            if (error.config?.showLoading) {
-                // useAppStore().stopLoading()
-            }
+            // 全局 Loading 关闭（待实现 AppStore 后启用）
+            // if (error.config?.showLoading) { useAppStore().stopLoading() }
 
             // 认证失败或过期 Token 无感刷新
             if (error.response?.status === 401) {
@@ -134,7 +130,8 @@ async function handle401AndRetry(error: AxiosError, instance: AxiosInstance): Pr
             refreshQueue.push({
                 resolve: async (newToken: string) => {
                     if (config.headers) {
-                        config.headers[API_CONFIG.tokenKey] = newToken
+                        // config.headers[API_CONFIG.tokenKey] = newToken
+                        config.headers.Authorization = `Bearer ${newToken}`
                     }
                     try {
                         const retryRes = await instance.request(config)
@@ -153,7 +150,8 @@ async function handle401AndRetry(error: AxiosError, instance: AxiosInstance): Pr
 
     if (newToken) {
         if (config.headers) {
-            config.headers[API_CONFIG.tokenKey] = newToken
+            // config.headers[API_CONFIG.tokenKey] = newToken
+            config.headers.Authorization = `Bearer ${newToken}`
         }
         for (const item of refreshQueue) item.resolve(newToken)
         refreshQueue = []
@@ -216,11 +214,11 @@ function getPersistedRefreshToken(): string {
 
 /** 更新 persist key 中的 token（刷新成功后调用） */
 function updatePersistedToken(newToken: string): void {
-  const data = storage.get<PersistedUserData>(STORAGE_CONFIG.userStoreKey)
-  if (data) {
-    data.token = newToken
-    storage.set(STORAGE_CONFIG.userStoreKey, data)
-  }
+    const data = storage.get<PersistedUserData>(STORAGE_CONFIG.userStoreKey)
+    if (data) {
+        data.token = newToken
+        storage.set(STORAGE_CONFIG.userStoreKey, data)
+    }
 }
 
 /** 从 persist key 读取 token */

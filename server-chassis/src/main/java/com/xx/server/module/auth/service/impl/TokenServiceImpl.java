@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit;
 public class TokenServiceImpl implements ITokenService {
 
     /** access_token 过期时间 (2小时 = 7200秒) */
-    static final long ACCESS_TOKEN_TIMEOUT = 72L;
+    static final long ACCESS_TOKEN_TIMEOUT = 7200L;
 
     /** refresh_token 过期时间 (7天 = 604800秒) */
     static final long REFRESH_TOKEN_TIMEOUT = 604800L;

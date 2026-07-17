@@ -13,11 +13,33 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
+        redirect: '/home',
+      },
+      {
+        path: 'home',
         component: () => import('@/view/home/index.vue'),
         meta: {
           requiresAuth: false,
         },
-      }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/view/profile/index.vue'),
+        meta: {
+          title: '个人主页',
+          requiresAuth: true,
+        },
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('@/view/settings/index.vue'),
+        meta: {
+          title: '账号设置',
+          requiresAuth: true,
+        },
+      },
     ],
     meta: {
       requiresAuth: false,
@@ -41,49 +63,13 @@ export const constantRoutes: RouteRecordRaw[] = [
       requiresAuth: false,
     },
   },
-  // {
-  //   path: '/403',
-  //   name: 'Forbidden',
-  //   component: () => import('@/views/error/Forbidden.vue'),
-  //   meta: {
-  //     title: '403',
-  //     requiresAuth: false,
-  //   },
-  // },
 ]
 
 /**
  * 异步路由 — 登录后根据角色动态添加
- * 这些路由需要用户具有相应角色才能访问
+ * 业务模块路由请在此数组中配置，由 router/index.ts 在登录后注入
  */
-export const asyncRoutes: RouteRecordRaw[] = [
-  //   {
-  //     path: '/',
-  //     redirect: '/dashboard',
-  //   },
-  //   {
-  //     path: '/dashboard',
-  //     name: 'Dashboard',
-  //     component: () => import('@/layouts/DefaultLayout.vue'),
-  //     meta: {
-  //       title: '仪表盘',
-  //       icon: 'dashboard',
-  //       roles: [], // 空数组表示所有已登录用户可访问
-  //     },
-  //     redirect: '/dashboard/index',
-  //     children: [
-  //       {
-  //         path: 'index',
-  //         name: 'DashboardIndex',
-  //         component: () => import('@/views/dashboard/Index.vue'),
-  //         meta: {
-  //           title: '仪表盘',
-  //           keepAlive: true,
-  //         },
-  //       },
-  //     ],
-  //   },
-]
+export const asyncRoutes: RouteRecordRaw[] = []
 
 /**
  * 兜底路由 — 匹配所有未定义的路径，重定向到 404

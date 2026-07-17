@@ -13,8 +13,11 @@ import com.xx.server.module.auth.model.dto.RegisterDTO;
 import com.xx.server.module.auth.model.vo.AuthResult;
 import com.xx.server.module.auth.service.ISysUserService;
 import com.xx.server.module.auth.service.ITokenService;
+import com.xx.server.module.file.model.vo.FileVO;
+import com.xx.server.module.file.service.IAvatarService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +39,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     private final BCryptPasswordEncoder passwordEncoder;
     private final ITokenService tokenService;
+    private final IAvatarService avatarService;
 
     @Override
     public AuthResult login(LoginDTO dto) {
@@ -74,6 +78,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         String username = StrUtil.trim(dto.getUsername());
         String password = StrUtil.trim(dto.getPassword());
         String confirmPassword = StrUtil.trim(dto.getConfirmPassword());
+        String nickname = StrUtil.trim(dto.getNickname());
 
         // 2. 二次校验密码一致性
         if (!password.equals(confirmPassword)) {
@@ -90,17 +95,39 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         SysUser user = new SysUser();
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
-        user.setNickname(username);
+        user.setNickname(nickname);
         user.setStatus(1);
         user.setLastLoginTime(LocalDateTime.now());
         user.setLastLoginIp(ServletUtils.getClientIp(ServletUtils.getRequest()));
         save(user);
 
-        // 5. 签发 token（注册即登录；失败抛异常会回滚 DB INSERT）
+        // 5. 上传默认头像到 MinIO 并写入 avatar URL
+        uploadDefaultAvatar(user);
+
+        // 6. 签发 token（注册即登录；失败抛异常会回滚 DB INSERT）
         AuthResult result = tokenService.issueTokens(user.getId());
 
-        log.info("[REGISTER] 新用户注册: username={}, id={}", user.getUsername(), user.getId());
+        log.info("[REGISTER] 新用户注册: username={}, id={}, nickname={}", user.getUsername(), user.getId(), nickname);
         return result;
+    }
+
+    /**
+     * 上传默认头像 — 从 classpath 读取 default_avatar.jpg，生成多尺寸 WebP 并上传 MinIO
+     * <p>
+     * 失败不阻塞注册（用户可后续自行上传头像）。
+     */
+    private void uploadDefaultAvatar(SysUser user) {
+        try {
+            ClassPathResource resource = new ClassPathResource("static/default_avatar.jpg");
+            byte[] avatarBytes = resource.getInputStream().readAllBytes();
+            FileVO vo = avatarService.uploadAvatar(user.getId(), avatarBytes, "default_avatar.jpg");
+            user.setAvatar(vo.getUrl());
+            updateById(user);
+            log.info("[REGISTER] 默认头像已设置: userId={}, path={}", user.getId(), vo.getUrl());
+        } catch (Exception e) {
+            log.error("[REGISTER] 默认头像上传失败，用户仍可正常使用: userId={}, error={}",
+                    user.getId(), e.getMessage(), e);
+        }
     }
 
     @Override

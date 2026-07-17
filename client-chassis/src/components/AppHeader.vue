@@ -6,30 +6,29 @@
 
       <!-- 导航链接（桌面端） -->
       <nav class="nav-bar__links">
-        <RouterLink to="/" class="nav-bar__link" active-class="nav-bar__link--active">首页</RouterLink>
-        <RouterLink to="/page" class="nav-bar__link" active-class="nav-bar__link--active">page</RouterLink>
+        <RouterLink to="/home" class="nav-bar__link" exact-active-class="nav-bar__link--active">首页</RouterLink>
+        <RouterLink to="/profile" class="nav-bar__link" exact-active-class="nav-bar__link--active">个人主页</RouterLink>
       </nav>
 
       <!-- 右侧操作区 -->
       <div class="nav-bar__actions">
         <template v-if="userStore.isLoggedIn">
-          <div
-            ref="profileRef"
-            class="nav-bar__profile"
-            @click="toggleDropdown"
-            @mouseenter="openDropdown"
-            @mouseleave="closeDropdown"
-          >
+          <div ref="profileRef" class="nav-bar__profile" @click="toggleDropdown" @mouseenter="openDropdown"
+            @mouseleave="closeDropdown">
             <div class="nav-bar__avatar" aria-hidden="true">
-              <img v-if="userStore.avatarUrl" :src="userStore.avatarUrl" :alt="userStore.displayName" />
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="userStore.displayName" />
               <span v-else class="nav-bar__avatar-letter">{{ avatarLetter }}</span>
             </div>
             <span class="nav-bar__name">{{ userStore.displayName }}</span>
 
             <Transition name="nav-drop">
               <ul v-show="dropdownOpen" class="nav-bar__menu" @click.stop>
-                <li><RouterLink to="/profile" class="nav-bar__menu-link">个人主页</RouterLink></li>
-                <li><RouterLink to="/settings" class="nav-bar__menu-link">账号设置</RouterLink></li>
+                <li>
+                  <RouterLink to="/profile" class="nav-bar__menu-link">个人主页</RouterLink>
+                </li>
+                <li>
+                  <RouterLink to="/settings" class="nav-bar__menu-link">账号设置</RouterLink>
+                </li>
                 <li class="nav-bar__menu-divider" />
                 <li><button type="button" class="nav-bar__menu-link" @click="handleLogout">退出登录</button></li>
               </ul>
@@ -50,16 +49,17 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import router from '@/router'
 import { useUserStore } from '@/stores/user'
-import { APP_CONFIG } from '@/config'
+import { AVATAR_SIZE, APP_CONFIG, API_CONFIG } from '@/config'
 
 import { logoutApi } from '@/api/auth'
 
 const userStore = useUserStore()
 const dropdownOpen = ref(false)
-const logoutLoading = ref(false)
 const profileRef = ref<HTMLElement | null>(null)
 let closeTimer: ReturnType<typeof setTimeout> | null = null
 
+// const avatarUrl = computed(() =>  userStore.avatarUrl + AVATAR_SIZE.small + '?t=' + new Date().getTime())
+const avatarUrl = computed(() => API_CONFIG.fileBaseURL + userStore.userInfo?.avatar + AVATAR_SIZE.default + '?t=' + userStore.nowTimestamp)
 const avatarLetter = computed(() => (userStore.displayName || 'U').charAt(0).toUpperCase())
 
 function toggleDropdown() {
@@ -89,19 +89,11 @@ onUnmounted(() => {
 
 async function handleLogout() {
   if (!confirm('确定要退出登录吗？')) return
-
-  try {
-    logoutLoading.value = true
-    await logoutApi(userStore.refreshToken)
-  } catch {
-    // 即使后端登出失败，前端仍然清除本地状态
-  } finally {
-    logoutLoading.value = false
-  }
-
+  try { await logoutApi(userStore.refreshToken) } catch { /* 即使后端失败也清除本地 */ }
   userStore.logout()
+  router.push('/home')
   dropdownOpen.value = false
-  router.push('/login')
+  
 }
 </script>
 
@@ -124,7 +116,7 @@ async function handleLogout() {
   padding: var(--spacing-sm) var(--spacing-lg);
   display: flex;
   align-items: center;
-  height: 48px;
+  height: 56px;
 }
 
 /* ========== 品牌 ========== */
@@ -187,8 +179,8 @@ async function handleLogout() {
 .nav-bar__btn--primary {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0px 12px;
+  height: 36px;
+  padding: 0px 14px;
   font: var(--text-button-md);
   letter-spacing: 0.15em;
   color: var(--color-on-primary);
@@ -212,8 +204,8 @@ async function handleLogout() {
 }
 
 .nav-bar__avatar {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;

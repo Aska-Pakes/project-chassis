@@ -17,14 +17,14 @@ export const APP_CONFIG = {
 export const API_CONFIG = {
     /** API 基础地址 */
     baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+    /** 文件访问基础地址 */
+    fileBaseURL: import.meta.env.VIT_API_FILE_BASE || 'http://localhost:9000/chassis',
     /** 请求超时时间 (ms) */
     timeout: 30000,
     /** 请求重试最大次数 */
     maxRetryCount: 3,
     /** 请求重试间隔基数 (ms) — 实际延迟 = retryDelay × 2^已重试次数 */
     retryDelay: 1000,
-
-    tokenKey: 'satoken'
 } as const
 
 /** HTTP 业务状态码 */
@@ -61,3 +61,12 @@ export const STORAGE_CONFIG = {
   /** 默认过期时间 (ms) — 7 天 */
   defaultExpiry: 7 * 24 * 60 * 60 * 1000,
 } as const
+
+/**
+ * 头像尺寸相关配置
+ */
+export const AVATAR_SIZE = {
+    large: '512.webp',
+    default: '256.webp',
+    small: '48.webp'
+}
