@@ -40,6 +40,15 @@ export const constantRoutes: RouteRecordRaw[] = [
           requiresAuth: true,
         },
       },
+      {
+        path: 'security',
+        name: 'Security',
+        component: () => import('@/view/security/index.vue'),
+        meta: {
+          title: '账号安全',
+          requiresAuth: true,
+        },
+      },
     ],
     meta: {
       requiresAuth: false,

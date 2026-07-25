@@ -19,3 +19,25 @@ export function registerApi(params: RegisterParams) {
 export function logoutApi(refreshToken: string) {
     return post<void>("/auth/logout", {"refreshToken": refreshToken})
 }
+
+/** 更新用户信息 */
+export function updateUserInfoApi(data: Partial<UpdateUserInfoParams>) {
+    return post<void>('/user/update', data)
+}
+
+/** 修改密码 */
+export function changePasswordApi(data: ChangePasswordParams) {
+    return post<void>('/user/change-password', data)
+}
+
+/** 用户可更新字段 */
+export interface UpdateUserInfoParams {
+    nickname: string
+    email: string
+    phone: string
+}
+
+export interface ChangePasswordParams {
+    oldPassword: string
+    newPassword: string
+}

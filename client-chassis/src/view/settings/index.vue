@@ -48,11 +48,17 @@
             <circle cx="12" cy="7" r="4" />
           </svg>
           基本信息
+          <button type="button" class="card__title-btn" @click="openInfoEdit" aria-label="编辑信息">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
         </h3>
         <div class="form">
           <div class="form__row">
             <label class="form__label" for="set-username">用户名</label>
-            <input id="set-username" class="form__input" :value="userInfo?.username || ''" disabled />
+            <input id="set-username" class="form__input form__input--muted" :value="userInfo?.username || ''" disabled />
           </div>
           <div class="form__row">
             <label class="form__label" for="set-nickname">昵称</label>
@@ -65,33 +71,6 @@
           <div class="form__row">
             <label class="form__label" for="set-phone">手机号</label>
             <input id="set-phone" class="form__input" :value="userInfo?.phone || ''" disabled placeholder="未设置" />
-          </div>
-          <p class="form__hint">如需修改以上信息，请实现编辑功能并接入后端接口。</p>
-        </div>
-      </article>
-
-      <!-- ====== 修改密码 ====== -->
-      <article class="card">
-        <h3 class="card__title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          修改密码
-        </h3>
-        <div class="form">
-          <div class="form__row">
-            <label class="form__label" for="set-old-pw">当前密码</label>
-            <input id="set-old-pw" class="form__input" type="password" disabled placeholder="请输入当前密码" />
-          </div>
-          <div class="form__row">
-            <label class="form__label" for="set-new-pw">新密码</label>
-            <input id="set-new-pw" class="form__input" type="password" disabled placeholder="请输入新密码" />
-          </div>
-          <div class="form__row">
-            <label class="form__label" for="set-confirm-pw">确认新密码</label>
-            <input id="set-confirm-pw" class="form__input" type="password" disabled placeholder="请再次输入新密码" />
           </div>
         </div>
       </article>
@@ -147,11 +126,38 @@
 
     <input ref="fileInputRef" type="file" accept="image/*" class="visually-hidden" @change="handleFileChange" />
     <AvatarCropModal v-model:visible="cropVisible" :file="selectedFile" @confirm="handleCropConfirm" />
+
+    <!-- 信息编辑弹窗 -->
+    <Teleport to="body">
+      <Transition name="modal-fade">
+        <div v-if="infoEditVisible" class="modal-overlay" @click.self="closeInfoEdit">
+          <Transition name="modal-panel" appear>
+            <div v-if="infoEditVisible" class="modal-panel">
+              <header class="modal-panel__header">
+                <h3 class="modal-panel__title">编辑信息</h3>
+                <button type="button" class="modal-panel__close" @click="closeInfoEdit">&times;</button>
+              </header>
+              <div class="modal-panel__body">
+                <FormField id="edit-nickname" v-model="editForm.nickname" label="昵称" placeholder="请输入昵称" />
+                <FormField id="edit-email" v-model="editForm.email" label="邮箱" placeholder="请输入邮箱" />
+                <FormField id="edit-phone" v-model="editForm.phone" label="手机号" placeholder="请输入手机号" />
+              </div>
+              <footer class="modal-panel__footer">
+                <button type="button" class="modal-btn modal-btn--secondary" @click="closeInfoEdit" :disabled="infoSaving">取消</button>
+                <button type="button" class="modal-btn modal-btn--primary" @click="saveInfo" :disabled="infoSaving">
+                  {{ infoSaving ? '保存中...' : '保存' }}
+                </button>
+              </footer>
+            </div>
+          </Transition>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { storage } from '@/utils/storage'
@@ -159,6 +165,8 @@ import { API_CONFIG, AVATAR_SIZE, STORAGE_CONFIG } from '@/config'
 import type { PersistedUserData } from '@/types'
 import { logoutApi } from '@/api/auth'
 import { uploadAvatar } from '@/api/file'
+import { updateUserInfoApi } from '@/api/auth'
+import FormField from '@/components/FormField.vue'
 import AvatarCropModal from '@/components/AvatarCropModal.vue'
 
 const router = useRouter()
@@ -170,6 +178,55 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const cropVisible = ref(false)
 const selectedFile = ref<File | null>(null)
 const uploading = ref(false)
+
+// ========== 信息编辑 ==========
+
+const infoEditVisible = ref(false)
+const infoSaving = ref(false)
+const editForm = reactive({ nickname: '', email: '', phone: '' })
+
+function openInfoEdit() {
+  editForm.nickname = userStore.userInfo?.nickname || ''
+  editForm.email = userStore.userInfo?.email || ''
+  editForm.phone = userStore.userInfo?.phone || ''
+  infoEditVisible.value = true
+}
+
+function closeInfoEdit() {
+  if (infoSaving.value) return
+  infoEditVisible.value = false
+}
+
+async function saveInfo() {
+  infoSaving.value = true
+  try {
+    await updateUserInfoApi({
+      nickname: editForm.nickname,
+      email: editForm.email,
+      phone: editForm.phone,
+    })
+    // 更新本地 store + persist
+    userStore.updateUserInfo({
+      nickname: editForm.nickname,
+      email: editForm.email,
+      phone: editForm.phone,
+    })
+    const data = storage.get<PersistedUserData>(STORAGE_CONFIG.userStoreKey)
+    if (data?.userInfo) {
+      Object.assign(data.userInfo, {
+        nickname: editForm.nickname,
+        email: editForm.email,
+        phone: editForm.phone,
+      })
+      storage.set(STORAGE_CONFIG.userStoreKey, data)
+    }
+    infoEditVisible.value = false
+  } catch (e) {
+    alert(e instanceof Error ? e.message : '保存失败')
+  } finally {
+    infoSaving.value = false
+  }
+}
 
 const avatarUrl = computed(() => API_CONFIG.fileBaseURL + userStore.userInfo?.avatar + AVATAR_SIZE.default + '?t=' + userStore.nowTimestamp)
 
@@ -254,6 +311,22 @@ async function handleLogout() {
 
 .card__title--danger {
   color: var(--color-error);
+}
+
+.card__title-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  color: var(--color-mute);
+  border-radius: var(--rounded-sm);
+  padding: 2px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.card__title-btn:hover {
+  color: var(--color-ink);
+  background: var(--color-hairline-soft);
 }
 
 /* ========== Avatar section ========== */
@@ -435,6 +508,10 @@ async function handleLogout() {
   cursor: default;
 }
 
+.form__input--muted:disabled {
+  color: var(--color-mute);
+}
+
 .form__input::placeholder {
   color: var(--color-faint);
 }
@@ -487,6 +564,124 @@ async function handleLogout() {
 .session-info p {
   font: var(--text-body-sm);
   color: var(--color-mute);
+}
+
+/* ========== Modal ========== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-canvas-elevated);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-md);
+  box-shadow: var(--shadow-level-2);
+}
+
+.modal-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.modal-panel__title {
+  font: var(--text-label-sm);
+  color: var(--color-ink);
+}
+
+.modal-panel__close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--color-mute);
+  border-radius: var(--rounded-sm);
+  transition: color 0.15s, background 0.15s;
+}
+
+.modal-panel__close:hover {
+  color: var(--color-ink);
+  background: var(--color-hairline-soft);
+}
+
+.modal-panel__body {
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.modal-panel__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.modal-btn {
+  height: 36px;
+  padding: 0 var(--spacing-lg);
+  font: var(--text-button-md);
+  border-radius: var(--rounded-sm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.modal-btn--secondary {
+  color: var(--color-body);
+  background: var(--color-canvas-elevated);
+  border: 1px solid var(--color-hairline);
+}
+
+.modal-btn--secondary:hover:not(:disabled) { border-color: var(--color-ink); color: var(--color-ink); }
+.modal-btn--secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.modal-btn--primary {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.modal-btn--primary:hover:not(:disabled) { background: #000; }
+.modal-btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ========== modal transitions ========== */
+
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to { opacity: 0; }
+
+.modal-panel-enter-active {
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-panel-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease-in;
+}
+.modal-panel-enter-from {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+}
+.modal-panel-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
 }
 
 /* ========== Responsive ========== */

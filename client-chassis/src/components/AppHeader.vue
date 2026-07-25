@@ -29,6 +29,9 @@
                 <li>
                   <RouterLink to="/settings" class="nav-bar__menu-link">账号设置</RouterLink>
                 </li>
+                <li>
+                  <RouterLink to="/security" class="nav-bar__menu-link">账号安全</RouterLink>
+                </li>
                 <li class="nav-bar__menu-divider" />
                 <li><button type="button" class="nav-bar__menu-link" @click="handleLogout">退出登录</button></li>
               </ul>
