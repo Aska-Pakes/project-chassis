@@ -1,0 +1,39 @@
+官方文档：https://min-io.cn/docs/minio/windows/index.html
+
+
+从以下 URL 下载 MinIO 可执行文件
+https://dl.min.io/server/minio/release/windows-amd64/minio.exe 
+
+下一步包括运行可执行文件的说明。您不能从资源管理器或双击文件来运行可执行文件。相反，您需要调用可执行文件来启动服务器。
+
+进入安装目录执行该命令，启动服务（可修改上述 URL 下载的文件名为minio），文件的存储位置为minio-data目录 
+
+.\minio.exe server .\minio-data --console-address :9001
+
+
+api 和 网页ui：
+
+API: http://192.168.183.124:9000  http://169.254.233.19:9000  http://192.168.150.1:9000  http://192.168.70.1:9000  http://127.0.0.1:9000
+   RootUser: minioadmin
+   RootPass: minioadmin
+
+WebUI: http://192.168.183.124:9001 http://169.254.233.19:9001 http://192.168.150.1:9001 http://192.168.70.1:9001 http://127.0.0.1:9001
+   RootUser: minioadmin   
+   RootPass: minioadmin
+
+
+
+客户端下载
+
+https://dl.minio.io/client/mc/release/windows-amd64/mc.exe
+
+终端： 设置别名为 myminio                           别名     服务的api url          用户名      密码
+PS D:\DevelopmentTools\MinIo> .\mc.exe alias set myminio/ http://localhost:9000 minioadmin minioadmin
+ 
+
+# 修改文件桶的策略                                  策略    别名    桶名
+PS D:\DevelopmentTools\MinIo> .\mc anonymous set public myminio/chassis
+
+
+访问文件：               桶名   文件名
+http://localhost:9000/chassis/II.png
